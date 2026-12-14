@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blida Weather</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-dark.ico">
+<link rel="apple-touch-icon" href="icon-dark-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500&display=swap">
 <style>
@@ -128,7 +132,7 @@ function offline(){
  $('temp').textContent='10°';$('cond').textContent=`Clear  ${t[3]}° / ${t[2]}°`;
  rows([['Precipitation',t[4]+'%'],['Max wind gust',t[5]+' km/h']]);
  data=null;bars('Chance of rain by day',snap.map(x=>[x[0],x[4]]));week(snap);show();
- $('status').textContent='Saved snapshot from 14 December 2026. Live data is unavailable here: download this file and open it in your browser.';
+ $('status').textContent='Offline. Saved forecast from 14 December 2026';
 }
 async function load(){
  $('status').textContent='Updating…';
@@ -157,6 +161,7 @@ $('hours').addEventListener('wheel',e=>{
 $('refresh').onclick=load;
 offline();load();
 setInterval(load,9e5);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
