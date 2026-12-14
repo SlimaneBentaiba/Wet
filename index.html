@@ -123,7 +123,7 @@ function show(){
  const list=sel?all.filter(x=>x.t.startsWith(date)):all.filter(x=>x.t.slice(0,13)>=now).slice(0,24);
  $('hourTitle').textContent=(sel?name+', hour by hour':'Next 24 hours');
  $('hours').innerHTML=list.map(x=>`<div><span>${x.t.slice(11,13)}:00</span>${icon(sky(h,x.i))}<b>${r(h.temperature_2m[x.i])}°</b></div>`).join('');
- $('hours').scrollLeft=0;
+ stop();$('hours').scrollLeft=0;
  $('curveSec').hidden=false;curve(list.map(x=>h.temperature_2m[x.i]));
  bars('Chance of rain, '+(sel?name:'next 24 hours'),list.map((x,n)=>[n%3?'\u00a0':x.t.slice(11,13),h.precipitation_probability[x.i]??0]));
 }
@@ -155,12 +155,24 @@ async function load(){
   $('status').textContent=`Last update ${c.time.slice(11)}`;
  }catch(e){offline()}
 }
+let goal=0,pos=0,raf=0,last=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function stop(){cancelAnimationFrame(raf);raf=0}
+function glide(t){
+ const el=$('hours'),dt=Math.min(64,Math.max(0,t-last));last=t;
+ pos+=(goal-pos)*(1-Math.exp(-dt/110));
+ if(Math.abs(goal-pos)<.5){el.scrollLeft=goal;raf=0;return}
+ el.scrollLeft=pos;raf=requestAnimationFrame(glide);
+}
 $('hours').addEventListener('wheel',e=>{
  if(e.ctrlKey)return;
  const el=e.currentTarget,d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?40:1);
- const max=el.scrollWidth-el.clientWidth;
- if((d<0&&el.scrollLeft<=0)||(d>0&&el.scrollLeft>=max-1))return;
- e.preventDefault();el.scrollLeft+=d;
+ const max=el.scrollWidth-el.clientWidth,from=raf?goal:el.scrollLeft;
+ if((d<0&&from<=0)||(d>0&&from>=max-1))return;
+ e.preventDefault();
+ goal=Math.max(0,Math.min(max,from+d*1.2));
+ if(calm.matches){el.scrollLeft=goal;return}
+ if(!raf){pos=el.scrollLeft;last=performance.now();raf=requestAnimationFrame(glide)}
 },{passive:false});
 $('refresh').onclick=load;
 offline();load();

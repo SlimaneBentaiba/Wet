@@ -1,4 +1,4 @@
-const C='wet-v1';
+const C='wet-v2';
 const FILES=['./','index.html','manifest.webmanifest','icon-dark.ico','icon-dark-192.png','icon-dark-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
